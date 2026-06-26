@@ -1,0 +1,154 @@
+---
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import { getReservationById } from "@/lib/services/reservations";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import type { ReservationStatus } from "@/types";
+
+const { id } = Astro.params;
+if (!id) return Astro.redirect("/admin/rezerwacje");
+const reservation = await getReservationById(id);
+
+if (!reservation) {
+  return Astro.redirect("/admin/rezerwacje");
+}
+
+const nights = Math.round(
+  (new Date(reservation.check_out_date).getTime() - new Date(reservation.check_in_date).getTime()) / 86_400_000,
+);
+
+const statusLabel: Record<ReservationStatus, string> = {
+  potwierdzona: "Potwierdzona",
+  anulowana: "Anulowana",
+  zakonczona: "Zakończona",
+};
+
+const statusVariant: Record<ReservationStatus, "default" | "destructive" | "muted"> = {
+  potwierdzona: "default",
+  anulowana: "destructive",
+  zakonczona: "muted",
+};
+---
+
+<AdminLayout title={`Rezerwacja — ${reservation.guest.first_name} ${reservation.guest.last_name}`}>
+  <div class="mb-4 flex items-center justify-between">
+    <a href="/admin/rezerwacje" class="text-muted-foreground hover:text-foreground text-sm"> ← Powrót do rezerwacji </a>
+    {
+      reservation.status === "potwierdzona" && (
+        <form
+          method="POST"
+          action={`/api/admin/rezerwacje/${reservation.id}/anuluj`}
+          onsubmit="return confirm('Czy na pewno chcesz anulować tę rezerwację?')"
+        >
+          <Button type="submit" variant="destructive" size="sm">
+            Anuluj rezerwację
+          </Button>
+        </form>
+      )
+    }
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-2">
+    <!-- Reservation details -->
+    <div class="border-border space-y-4 rounded-lg border p-5">
+      <div class="flex items-start justify-between">
+        <h2 class="font-semibold">Szczegóły rezerwacji</h2>
+        <Badge variant={statusVariant[reservation.status]}>
+          {statusLabel[reservation.status]}
+        </Badge>
+      </div>
+
+      <dl class="space-y-2 text-sm">
+        <div class="flex justify-between">
+          <dt class="text-muted-foreground">Pokój</dt>
+          <dd class="font-medium">
+            Pokój {reservation.room.number}
+            {reservation.room.name && ` — ${reservation.room.name}`}
+            <span class="text-muted-foreground ml-1">({reservation.room.room_type.name})</span>
+          </dd>
+        </div>
+        <div class="flex justify-between">
+          <dt class="text-muted-foreground">Zameldowanie</dt>
+          <dd class="font-medium">{reservation.check_in_date}</dd>
+        </div>
+        <div class="flex justify-between">
+          <dt class="text-muted-foreground">Wymeldowanie</dt>
+          <dd class="font-medium">{reservation.check_out_date}</dd>
+        </div>
+        <div class="flex justify-between">
+          <dt class="text-muted-foreground">Liczba nocy</dt>
+          <dd class="font-medium">{nights}</dd>
+        </div>
+        <div class="flex justify-between">
+          <dt class="text-muted-foreground">Liczba gości</dt>
+          <dd class="font-medium">{reservation.guest_count}</dd>
+        </div>
+        <div class="flex justify-between">
+          <dt class="text-muted-foreground">Łączna cena</dt>
+          <dd class="font-semibold">
+            {reservation.total_price !== null ? `${reservation.total_price.toFixed(0)} zł` : "—"}
+          </dd>
+        </div>
+        {
+          reservation.notes && (
+            <div class="pt-2">
+              <dt class="text-muted-foreground mb-1">Uwagi</dt>
+              <dd class="bg-muted/50 rounded-md px-3 py-2 text-sm">{reservation.notes}</dd>
+            </div>
+          )
+        }
+      </dl>
+    </div>
+
+    <!-- Guest details -->
+    <div class="border-border space-y-4 rounded-lg border p-5">
+      <h2 class="font-semibold">Dane gościa</h2>
+
+      <dl class="space-y-2 text-sm">
+        <div class="flex justify-between">
+          <dt class="text-muted-foreground">Imię i nazwisko</dt>
+          <dd class="font-medium">
+            {reservation.guest.first_name}
+            {reservation.guest.last_name}
+          </dd>
+        </div>
+        {
+          reservation.guest.phone && (
+            <div class="flex justify-between">
+              <dt class="text-muted-foreground">Telefon</dt>
+              <dd>
+                <a href={`tel:${reservation.guest.phone}`} class="font-medium hover:underline">
+                  {reservation.guest.phone}
+                </a>
+              </dd>
+            </div>
+          )
+        }
+        {
+          reservation.guest.email && (
+            <div class="flex justify-between">
+              <dt class="text-muted-foreground">Email</dt>
+              <dd>
+                <a href={`mailto:${reservation.guest.email}`} class="font-medium hover:underline">
+                  {reservation.guest.email}
+                </a>
+              </dd>
+            </div>
+          )
+        }
+        {
+          reservation.guest.note && (
+            <div class="pt-2">
+              <dt class="text-muted-foreground mb-1">Uwagi o gościu</dt>
+              <dd class="bg-muted/50 rounded-md px-3 py-2 text-sm">{reservation.guest.note}</dd>
+            </div>
+          )
+        }
+      </dl>
+    </div>
+  </div>
+
+  <div class="text-muted-foreground mt-4 text-xs">
+    Utworzono: {reservation.created_at.split("T")[0]} | Aktualizacja: {reservation.updated_at.split("T")[0]}
+  </div>
+</AdminLayout>

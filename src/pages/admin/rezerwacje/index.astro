@@ -1,0 +1,48 @@
+---
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import { getReservations } from "@/lib/services/reservations";
+import { ReservationList } from "@/components/admin/reservations/ReservationList";
+import { Button } from "@/components/ui/button";
+import type { ReservationStatus } from "@/types";
+
+const status = (Astro.url.searchParams.get("status") ?? "") as ReservationStatus | "";
+const dateFrom = Astro.url.searchParams.get("from") ?? undefined;
+const dateTo = Astro.url.searchParams.get("to") ?? undefined;
+
+const reservations = await getReservations({
+  status: status || undefined,
+  dateFrom,
+  dateTo,
+});
+---
+
+<AdminLayout title="Rezerwacje">
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2">
+      <!-- Status filter -->
+      <form method="GET" class="flex items-center gap-2">
+        <select
+          name="status"
+          class="border-border bg-background h-8 rounded-md border px-2 text-sm"
+          onchange="this.form.submit()"
+        >
+          <option value="" selected={!status}>Wszystkie statusy</option>
+          <option value="potwierdzona" selected={status === "potwierdzona"}>Potwierdzone</option>
+          <option value="anulowana" selected={status === "anulowana"}>Anulowane</option>
+          <option value="zakonczona" selected={status === "zakonczona"}>Zakończone</option>
+        </select>
+      </form>
+      <span class="text-muted-foreground text-sm">{reservations.length} rezerwacji</span>
+    </div>
+    <div class="flex gap-2">
+      <Button variant="outline" asChild>
+        <a href="/admin/rezerwacje/kalendarz">Widok kalendarza</a>
+      </Button>
+      <Button asChild>
+        <a href="/admin/rezerwacje/nowa">Nowa rezerwacja</a>
+      </Button>
+    </div>
+  </div>
+
+  <ReservationList reservations={reservations} client:load />
+</AdminLayout>

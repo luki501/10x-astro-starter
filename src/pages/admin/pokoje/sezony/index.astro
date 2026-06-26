@@ -1,0 +1,45 @@
+---
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import { getRoomTypes } from "@/lib/services/rooms";
+import { getSeasons, getPrices } from "@/lib/services/seasons";
+import { PriceMatrix } from "@/components/admin/rooms/PriceMatrix";
+import { SeasonForm } from "@/components/admin/rooms/SeasonForm";
+
+const [roomTypes, seasons, prices] = await Promise.all([getRoomTypes(), getSeasons(), getPrices()]);
+---
+
+<AdminLayout title="Sezony i ceny">
+  <div class="grid gap-8 lg:grid-cols-[320px_1fr]">
+    <div>
+      <h2 class="mb-3 text-base font-semibold">Sezony</h2>
+
+      {
+        seasons.length > 0 && (
+          <div class="mb-4 space-y-2">
+            {seasons.map((s) => (
+              <div class="border-border flex items-center justify-between rounded-md border px-3 py-2 text-sm">
+                <div>
+                  <p class="font-medium">{s.name}</p>
+                  <p class="text-muted-foreground text-xs">
+                    {s.start_date} – {s.end_date}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )
+      }
+
+      <h3 class="mb-2 text-sm font-medium">Dodaj nowy sezon</h3>
+      <SeasonForm client:load />
+    </div>
+
+    <div>
+      <h2 class="mb-3 text-base font-semibold">Cennik</h2>
+      <p class="text-muted-foreground mb-4 text-sm">
+        Ustaw ceny per noc dla każdej kombinacji: typ pokoju × sezon × liczba gości.
+      </p>
+      <PriceMatrix roomTypes={roomTypes} seasons={seasons} prices={prices} client:load />
+    </div>
+  </div>
+</AdminLayout>

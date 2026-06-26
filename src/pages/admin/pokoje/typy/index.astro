@@ -1,0 +1,21 @@
+---
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import { getRoomTypes } from "@/lib/services/rooms";
+import { RoomTypeList } from "@/components/admin/rooms/RoomTypeList";
+import { Button } from "@/components/ui/button";
+
+const roomTypes = await getRoomTypes();
+---
+
+<AdminLayout title="Typy pokoi">
+  <div class="mb-4 flex items-center justify-between">
+    <p class="text-muted-foreground text-sm">
+      {roomTypes.length}
+      {roomTypes.length === 1 ? "typ" : roomTypes.length < 5 ? "typy" : "typów"}
+    </p>
+    <Button asChild>
+      <a href="/admin/pokoje/typy/nowy">Dodaj typ pokoju</a>
+    </Button>
+  </div>
+  <RoomTypeList roomTypes={roomTypes} client:load />
+</AdminLayout>

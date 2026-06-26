@@ -1,0 +1,26 @@
+---
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import { getRoomTypes } from "@/lib/services/rooms";
+import { RoomForm } from "@/components/admin/rooms/RoomForm";
+
+const roomTypes = await getRoomTypes();
+---
+
+<AdminLayout title="Nowy pokój">
+  <div class="mb-4">
+    <a href="/admin/pokoje" class="text-muted-foreground hover:text-foreground text-sm"> ← Powrót do pokoi </a>
+  </div>
+  {
+    roomTypes.length === 0 ? (
+      <div class="border-border text-muted-foreground rounded-md border p-4 text-sm">
+        Najpierw{" "}
+        <a href="/admin/pokoje/typy/nowy" class="underline">
+          utwórz typ pokoju
+        </a>
+        , a następnie wróć tutaj.
+      </div>
+    ) : (
+      <RoomForm roomTypes={roomTypes} client:load />
+    )
+  }
+</AdminLayout>

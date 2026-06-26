@@ -1,0 +1,26 @@
+---
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import { getRoomsWithTypes } from "@/lib/services/rooms";
+import { ReservationForm } from "@/components/admin/reservations/ReservationForm";
+
+const rooms = await getRoomsWithTypes({ isActive: true });
+---
+
+<AdminLayout title="Nowa rezerwacja">
+  <div class="mb-4">
+    <a href="/admin/rezerwacje" class="text-muted-foreground hover:text-foreground text-sm"> ← Powrót do rezerwacji </a>
+  </div>
+  {
+    rooms.length === 0 ? (
+      <div class="border-border text-muted-foreground rounded-md border p-4 text-sm">
+        Brak aktywnych pokoi. Najpierw{" "}
+        <a href="/admin/pokoje/nowy" class="underline">
+          dodaj pokój
+        </a>
+        .
+      </div>
+    ) : (
+      <ReservationForm rooms={rooms} client:load />
+    )
+  }
+</AdminLayout>

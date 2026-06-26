@@ -1,0 +1,90 @@
+---
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import { getOccupancyReport } from "@/lib/services/reports";
+
+const today = new Date().toISOString().split("T")[0];
+const defaultFrom = today.slice(0, 7) + "-01";
+const defaultTo = new Date(new Date(today).getFullYear(), new Date(today).getMonth() + 1, 0)
+  .toISOString()
+  .split("T")[0];
+
+const from = Astro.url.searchParams.get("from") ?? defaultFrom;
+const to = Astro.url.searchParams.get("to") ?? defaultTo;
+
+const report = await getOccupancyReport(from, to);
+const pct = (report.occupancy_rate * 100).toFixed(1);
+---
+
+<AdminLayout title="Raport obłożenia">
+  <form method="GET" class="mb-6 flex flex-wrap items-end gap-3">
+    <div class="space-y-1">
+      <label class="text-muted-foreground text-xs font-medium" for="from">Od</label>
+      <input
+        id="from"
+        type="date"
+        name="from"
+        value={from}
+        class="border-border bg-background h-8 rounded-md border px-2 text-sm"
+      />
+    </div>
+    <div class="space-y-1">
+      <label class="text-muted-foreground text-xs font-medium" for="to">Do</label>
+      <input
+        id="to"
+        type="date"
+        name="to"
+        value={to}
+        class="border-border bg-background h-8 rounded-md border px-2 text-sm"
+      />
+    </div>
+    <button
+      type="submit"
+      class="bg-primary text-primary-foreground hover:bg-primary/90 h-8 rounded-md px-4 text-sm font-medium"
+    >
+      Generuj
+    </button>
+  </form>
+
+  <div class="grid gap-4 sm:grid-cols-3">
+    <div class="border-border rounded-xl border p-5">
+      <p class="text-muted-foreground text-sm">Obłożenie ogólne</p>
+      <p class="mt-1 text-3xl font-bold">{pct}%</p>
+      <p class="text-muted-foreground mt-1 text-xs">
+        {report.occupied_room_nights} / {report.total_room_nights} nocy-pokoi
+      </p>
+    </div>
+
+    <div class="border-border rounded-xl border p-5">
+      <p class="text-muted-foreground text-sm">Zajęte nocy-pokoi</p>
+      <p class="mt-1 text-3xl font-bold">{report.occupied_room_nights}</p>
+    </div>
+
+    <div class="border-border rounded-xl border p-5">
+      <p class="text-muted-foreground text-sm">Dostępne nocy-pokoi</p>
+      <p class="mt-1 text-3xl font-bold">{report.total_room_nights}</p>
+      <p class="text-muted-foreground mt-1 text-xs">łącznie w okresie</p>
+    </div>
+  </div>
+
+  {
+    report.by_room_type.length > 0 && (
+      <div class="mt-6">
+        <h2 class="mb-3 text-base font-semibold">Obłożenie wg typu pokoju</h2>
+        <div class="space-y-2">
+          {report.by_room_type.map((t) => (
+            <div class="flex items-center gap-3">
+              <span class="text-muted-foreground w-36 truncate text-sm">{t.room_type_name}</span>
+              <div class="bg-muted h-2 flex-1 overflow-hidden rounded-full">
+                <div
+                  class="bg-primary h-2 rounded-full transition-all"
+                  style={`width: ${(t.occupancy_rate * 100).toFixed(1)}%`}
+                />
+              </div>
+              <span class="w-12 text-right text-sm font-medium">{(t.occupancy_rate * 100).toFixed(0)}%</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    )
+  }
+</AdminLayout>

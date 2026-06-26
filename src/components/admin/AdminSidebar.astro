@@ -1,0 +1,18 @@
+---
+import { AdminSidebarNav } from "./AdminSidebarNav";
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+---
+
+<aside class="border-sidebar-border bg-sidebar text-sidebar-foreground flex w-56 shrink-0 flex-col border-r">
+  <div class="border-sidebar-border flex h-14 items-center border-b px-5">
+    <span class="text-sm font-bold tracking-tight">Pensjonat</span>
+  </div>
+  <div class="flex-1 overflow-y-auto py-2">
+    <AdminSidebarNav currentPath={currentPath} client:load />
+  </div>
+</aside>

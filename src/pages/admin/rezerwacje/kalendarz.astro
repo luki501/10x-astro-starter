@@ -1,0 +1,27 @@
+---
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import { getCalendarData } from "@/lib/services/reservations";
+import { ReservationCalendar } from "@/components/admin/reservations/ReservationCalendar";
+import { Button } from "@/components/ui/button";
+
+const today = new Date().toISOString().split("T")[0];
+const from = Astro.url.searchParams.get("from") ?? today;
+const to = new Date(new Date(from).getTime() + 30 * 86400000).toISOString().split("T")[0];
+
+const { rooms, bars } = await getCalendarData(from, to);
+---
+
+<AdminLayout title="Kalendarz rezerwacji">
+  <div class="mb-4 flex items-center justify-between">
+    <div class="flex gap-2">
+      <Button variant="outline" asChild>
+        <a href="/admin/rezerwacje">Widok listy</a>
+      </Button>
+    </div>
+    <Button asChild>
+      <a href="/admin/rezerwacje/nowa">Nowa rezerwacja</a>
+    </Button>
+  </div>
+
+  <ReservationCalendar rooms={rooms} bars={bars} initialFrom={from} client:load />
+</AdminLayout>

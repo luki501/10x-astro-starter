@@ -1,0 +1,22 @@
+---
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import { getRoomTypeById } from "@/lib/services/rooms";
+import { RoomTypeForm } from "@/components/admin/rooms/RoomTypeForm";
+
+const { id } = Astro.params;
+if (!id) return Astro.redirect("/admin/pokoje/typy");
+const roomType = await getRoomTypeById(id);
+
+if (!roomType) {
+  return Astro.redirect("/admin/pokoje/typy");
+}
+---
+
+<AdminLayout title={`Edycja: ${roomType.name}`}>
+  <div class="mb-4">
+    <a href="/admin/pokoje/typy" class="text-muted-foreground hover:text-foreground text-sm">
+      ← Powrót do typów pokoi
+    </a>
+  </div>
+  <RoomTypeForm initial={roomType} client:load />
+</AdminLayout>

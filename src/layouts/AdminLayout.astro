@@ -1,0 +1,43 @@
+---
+import "../styles/global.css";
+import AdminSidebar from "@/components/admin/AdminSidebar.astro";
+
+interface Props {
+  title?: string;
+}
+
+const { title = "Panel administracyjny" } = Astro.props;
+const { user } = Astro.locals;
+const pathname = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} — Pensjonat</title>
+  </head>
+  <body class="bg-background text-foreground flex h-screen overflow-hidden">
+    <AdminSidebar currentPath={pathname} />
+    <div class="flex flex-1 flex-col overflow-hidden">
+      <header class="border-border flex h-14 shrink-0 items-center justify-between border-b px-6">
+        <h1 class="text-sm font-semibold">{title}</h1>
+        <div class="flex items-center gap-4">
+          <span class="text-muted-foreground text-xs">{user?.email}</span>
+          <form method="POST" action="/api/auth/signout">
+            <button
+              type="submit"
+              class="text-muted-foreground hover:text-foreground text-xs underline-offset-2 hover:underline"
+            >
+              Wyloguj
+            </button>
+          </form>
+        </div>
+      </header>
+      <main class="flex-1 overflow-y-auto p-6">
+        <slot />
+      </main>
+    </div>
+  </body>
+</html>

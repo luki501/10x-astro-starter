@@ -1,0 +1,13 @@
+---
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import { RoomTypeForm } from "@/components/admin/rooms/RoomTypeForm";
+---
+
+<AdminLayout title="Nowy typ pokoju">
+  <div class="mb-4">
+    <a href="/admin/pokoje/typy" class="text-muted-foreground hover:text-foreground text-sm">
+      ← Powrót do typów pokoi
+    </a>
+  </div>
+  <RoomTypeForm client:load />
+</AdminLayout>

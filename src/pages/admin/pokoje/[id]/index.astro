@@ -1,0 +1,20 @@
+---
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import { getRoomWithType, getRoomTypes } from "@/lib/services/rooms";
+import { RoomForm } from "@/components/admin/rooms/RoomForm";
+
+const { id } = Astro.params;
+if (!id) return Astro.redirect("/admin/pokoje");
+const [room, roomTypes] = await Promise.all([getRoomWithType(id), getRoomTypes()]);
+
+if (!room) {
+  return Astro.redirect("/admin/pokoje");
+}
+---
+
+<AdminLayout title={`Pokój ${room.number}`}>
+  <div class="mb-4">
+    <a href="/admin/pokoje" class="text-muted-foreground hover:text-foreground text-sm"> ← Powrót do pokoi </a>
+  </div>
+  <RoomForm initial={room} roomTypes={roomTypes} client:load />
+</AdminLayout>

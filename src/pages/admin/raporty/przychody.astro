@@ -1,0 +1,99 @@
+---
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import { getRevenueReport } from "@/lib/services/reports";
+
+const today = new Date().toISOString().split("T")[0];
+const defaultFrom = today.slice(0, 7) + "-01";
+const defaultTo = new Date(new Date(today).getFullYear(), new Date(today).getMonth() + 1, 0)
+  .toISOString()
+  .split("T")[0];
+
+const from = Astro.url.searchParams.get("from") ?? defaultFrom;
+const to = Astro.url.searchParams.get("to") ?? defaultTo;
+
+const report = await getRevenueReport(from, to);
+---
+
+<AdminLayout title="Raport przychodów">
+  <form method="GET" class="mb-6 flex flex-wrap items-end gap-3">
+    <div class="space-y-1">
+      <label class="text-muted-foreground text-xs font-medium" for="from">Od</label>
+      <input
+        id="from"
+        type="date"
+        name="from"
+        value={from}
+        class="border-border bg-background h-8 rounded-md border px-2 text-sm"
+      />
+    </div>
+    <div class="space-y-1">
+      <label class="text-muted-foreground text-xs font-medium" for="to">Do</label>
+      <input
+        id="to"
+        type="date"
+        name="to"
+        value={to}
+        class="border-border bg-background h-8 rounded-md border px-2 text-sm"
+      />
+    </div>
+    <button
+      type="submit"
+      class="bg-primary text-primary-foreground hover:bg-primary/90 h-8 rounded-md px-4 text-sm font-medium"
+    >
+      Generuj
+    </button>
+  </form>
+
+  <div class="grid gap-4 sm:grid-cols-3">
+    <div class="border-border rounded-xl border p-5">
+      <p class="text-muted-foreground text-sm">Łączny przychód</p>
+      <p class="mt-1 text-3xl font-bold">
+        {report.total_revenue > 0 ? `${report.total_revenue.toFixed(0)} zł` : "—"}
+      </p>
+    </div>
+
+    <div class="border-border rounded-xl border p-5">
+      <p class="text-muted-foreground text-sm">Liczba rezerwacji</p>
+      <p class="mt-1 text-3xl font-bold">{report.reservation_count}</p>
+    </div>
+
+    <div class="border-border rounded-xl border p-5">
+      <p class="text-muted-foreground text-sm">Śr. długość pobytu</p>
+      <p class="mt-1 text-3xl font-bold">
+        {report.avg_stay_nights > 0 ? report.avg_stay_nights.toFixed(1) : "—"}
+      </p>
+      <p class="text-muted-foreground mt-1 text-xs">nocy</p>
+    </div>
+  </div>
+
+  {
+    report.by_room_type.filter((t) => t.revenue > 0).length > 0 && (
+      <div class="mt-6">
+        <h2 class="mb-3 text-base font-semibold">Przychody wg typu pokoju</h2>
+        <div class="border-border overflow-hidden rounded-lg border">
+          <table class="w-full text-sm">
+            <thead class="bg-muted/50">
+              <tr>
+                <th class="text-muted-foreground px-4 py-2 text-left font-medium">Typ pokoju</th>
+                <th class="text-muted-foreground px-4 py-2 text-right font-medium">Rezerwacje</th>
+                <th class="text-muted-foreground px-4 py-2 text-right font-medium">Przychód</th>
+              </tr>
+            </thead>
+            <tbody>
+              {report.by_room_type
+                .filter((t) => t.revenue > 0)
+                .sort((a, b) => b.revenue - a.revenue)
+                .map((t) => (
+                  <tr class="border-border border-t">
+                    <td class="px-4 py-2 font-medium">{t.room_type_name}</td>
+                    <td class="text-muted-foreground px-4 py-2 text-right">{t.reservation_count}</td>
+                    <td class="px-4 py-2 text-right font-semibold">{t.revenue.toFixed(0)} zł</td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    )
+  }
+</AdminLayout>
